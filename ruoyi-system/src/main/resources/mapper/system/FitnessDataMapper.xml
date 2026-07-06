@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.FitnessDataMapper">
+
+    <resultMap type="FitnessData" id="FitnessDataResult">
+        <id     property="id"                column="id"                />
+        <result property="userId"            column="user_id"           />
+        <result property="height"            column="height"            />
+        <result property="weight"            column="weight"            />
+        <result property="bmi"               column="bmi"               />
+        <result property="exerciseFrequency" column="exercise_frequency"/>
+        <result property="exerciseType"      column="exercise_type"     />
+        <result property="fitnessStage"      column="fitness_stage"     />
+        <result property="fitnessGoal"       column="fitness_goal"      />
+        <result property="bodyData"          column="body_data"         />
+        <result property="createBy"          column="create_by"         />
+        <result property="createTime"        column="create_time"       />
+        <result property="updateBy"          column="update_by"         />
+        <result property="updateTime"        column="update_time"       />
+        <result property="delFlag"           column="del_flag"          />
+    </resultMap>
+
+    <sql id="selectFitnessDataVo">
+        select id, user_id, height, weight, bmi, exercise_frequency, exercise_type,
+               fitness_stage, fitness_goal, body_data, create_by, create_time,
+               update_by, update_time, del_flag
+        from fitness_data
+    </sql>
+
+    <!-- 查询健身数据列表 -->
+    <select id="selectFitnessDataList" parameterType="FitnessData" resultMap="FitnessDataResult">
+        <include refid="selectFitnessDataVo"/>
+        <where>
+            del_flag = '0'
+            <if test="userId != null">
+                AND user_id = #{userId}
+            </if>
+            <if test="fitnessStage != null and fitnessStage != ''">
+                AND fitness_stage = #{fitnessStage}
+            </if>
+            <if test="exerciseFrequency != null and exerciseFrequency != ''">
+                AND exercise_frequency = #{exerciseFrequency}
+            </if>
+            <if test="exerciseType != null and exerciseType != ''">
+                AND exercise_type like concat('%', #{exerciseType}, '%')
+            </if>
+            <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+                and date_format(create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+            </if>
+            <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+                and date_format(create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+            </if>
+        </where>
+    </select>
+
+    <!-- 根据ID查询健身数据 -->
+    <select id="selectFitnessDataById" parameterType="Long" resultMap="FitnessDataResult">
+        <include refid="selectFitnessDataVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <!-- 新增健身数据 -->
+    <insert id="insertFitnessData" parameterType="FitnessData" useGeneratedKeys="true" keyProperty="id">
+        insert into fitness_data (
+            user_id,
+            <if test="height != null">height,</if>
+            <if test="weight != null">weight,</if>
+            <if test="bmi != null">bmi,</if>
+            <if test="exerciseFrequency != null and exerciseFrequency != ''">exercise_frequency,</if>
+            <if test="exerciseType != null and exerciseType != ''">exercise_type,</if>
+            <if test="fitnessStage != null and fitnessStage != ''">fitness_stage,</if>
+            <if test="fitnessGoal != null and fitnessGoal != ''">fitness_goal,</if>
+            <if test="bodyData != null and bodyData != ''">body_data,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        )values(
+            #{userId},
+            <if test="height != null">#{height},</if>
+            <if test="weight != null">#{weight},</if>
+            <if test="bmi != null">#{bmi},</if>
+            <if test="exerciseFrequency != null and exerciseFrequency != ''">#{exerciseFrequency},</if>
+            <if test="exerciseType != null and exerciseType != ''">#{exerciseType},</if>
+            <if test="fitnessStage != null and fitnessStage != ''">#{fitnessStage},</if>
+            <if test="fitnessGoal != null and fitnessGoal != ''">#{fitnessGoal},</if>
+            <if test="bodyData != null and bodyData != ''">#{bodyData},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        )
+    </insert>
+
+    <!-- 修改健身数据 -->
+    <update id="updateFitnessData" parameterType="FitnessData">
+        update fitness_data
+        <set>
+            <if test="height != null">height = #{height},</if>
+            <if test="weight != null">weight = #{weight},</if>
+            <if test="bmi != null">bmi = #{bmi},</if>
+            <if test="exerciseFrequency != null and exerciseFrequency != ''">exercise_frequency = #{exerciseFrequency},</if>
+            <if test="exerciseType != null and exerciseType != ''">exercise_type = #{exerciseType},</if>
+            <if test="fitnessStage != null and fitnessStage != ''">fitness_stage = #{fitnessStage},</if>
+            <if test="fitnessGoal != null and fitnessGoal != ''">fitness_goal = #{fitnessGoal},</if>
+            <if test="bodyData != null">body_data = #{bodyData},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where id = #{id}
+    </update>
+
+    <!-- 删除健身数据（逻辑删除） -->
+    <update id="deleteFitnessDataById" parameterType="Long">
+        update fitness_data set del_flag = '2' where id = #{id}
+    </update>
+
+</mapper>

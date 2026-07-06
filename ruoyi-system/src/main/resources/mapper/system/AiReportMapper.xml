@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.AiReportMapper">
+
+    <resultMap type="AiReport" id="AiReportResult">
+        <id     property="id"                column="id"                />
+        <result property="userId"            column="user_id"           />
+        <result property="fitnessDataId"     column="fitness_data_id"   />
+        <result property="reportTitle"       column="report_title"      />
+        <result property="reportContent"     column="report_content"    />
+        <result property="bodyAnalysis"      column="body_analysis"     />
+        <result property="exerciseEvaluation" column="exercise_evaluation"/>
+        <result property="weaknesses"        column="weaknesses"        />
+        <result property="suggestions"       column="suggestions"       />
+        <result property="coachReview"       column="coach_review"      />
+        <result property="reviewStatus"      column="review_status"     />
+        <result property="reviewBy"          column="review_by"         />
+        <result property="reviewTime"        column="review_time"       />
+        <result property="createBy"          column="create_by"         />
+        <result property="createTime"        column="create_time"       />
+        <result property="updateBy"          column="update_by"         />
+        <result property="updateTime"        column="update_time"       />
+        <result property="delFlag"           column="del_flag"          />
+    </resultMap>
+
+    <sql id="selectAiReportVo">
+        select id, user_id, fitness_data_id, report_title, report_content, body_analysis,
+               exercise_evaluation, weaknesses, suggestions, coach_review, review_status,
+               review_by, review_time, create_by, create_time, update_by, update_time, del_flag
+        from ai_report
+    </sql>
+
+    <!-- 查询AI分析报告列表 -->
+    <select id="selectAiReportList" parameterType="AiReport" resultMap="AiReportResult">
+        <include refid="selectAiReportVo"/>
+        <where>
+            del_flag = '0'
+            <if test="userId != null">
+                AND user_id = #{userId}
+            </if>
+            <if test="fitnessDataId != null">
+                AND fitness_data_id = #{fitnessDataId}
+            </if>
+            <if test="reportTitle != null and reportTitle != ''">
+                AND report_title like concat('%', #{reportTitle}, '%')
+            </if>
+            <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+                and date_format(create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+            </if>
+            <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+                and date_format(create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+            </if>
+        </where>
+    </select>
+
+    <!-- 根据ID查询AI分析报告 -->
+    <select id="selectAiReportById" parameterType="Long" resultMap="AiReportResult">
+        <include refid="selectAiReportVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <!-- 新增AI分析报告 -->
+    <insert id="insertAiReport" parameterType="AiReport" useGeneratedKeys="true" keyProperty="id">
+        insert into ai_report (
+            user_id,
+            <if test="fitnessDataId != null">fitness_data_id,</if>
+            <if test="reportTitle != null and reportTitle != ''">report_title,</if>
+            <if test="reportContent != null and reportContent != ''">report_content,</if>
+            <if test="bodyAnalysis != null and bodyAnalysis != ''">body_analysis,</if>
+            <if test="exerciseEvaluation != null and exerciseEvaluation != ''">exercise_evaluation,</if>
+            <if test="weaknesses != null and weaknesses != ''">weaknesses,</if>
+            <if test="suggestions != null and suggestions != ''">suggestions,</if>
+            <if test="coachReview != null and coachReview != ''">coach_review,</if>
+            <if test="reviewStatus != null and reviewStatus != ''">review_status,</if>
+            <if test="reviewBy != null and reviewBy != ''">review_by,</if>
+            <if test="reviewTime != null">review_time,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        )values(
+            #{userId},
+            <if test="fitnessDataId != null">#{fitnessDataId},</if>
+            <if test="reportTitle != null and reportTitle != ''">#{reportTitle},</if>
+            <if test="reportContent != null and reportContent != ''">#{reportContent},</if>
+            <if test="bodyAnalysis != null and bodyAnalysis != ''">#{bodyAnalysis},</if>
+            <if test="exerciseEvaluation != null and exerciseEvaluation != ''">#{exerciseEvaluation},</if>
+            <if test="weaknesses != null and weaknesses != ''">#{weaknesses},</if>
+            <if test="suggestions != null and suggestions != ''">#{suggestions},</if>
+            <if test="coachReview != null and coachReview != ''">#{coachReview},</if>
+            <if test="reviewStatus != null and reviewStatus != ''">#{reviewStatus},</if>
+            <if test="reviewBy != null and reviewBy != ''">#{reviewBy},</if>
+            <if test="reviewTime != null">#{reviewTime},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        )
+    </insert>
+
+    <!-- 修改AI分析报告 -->
+    <update id="updateAiReport" parameterType="AiReport">
+        update ai_report
+        <set>
+            <if test="reportTitle != null and reportTitle != ''">report_title = #{reportTitle},</if>
+            <if test="reportContent != null">report_content = #{reportContent},</if>
+            <if test="bodyAnalysis != null">body_analysis = #{bodyAnalysis},</if>
+            <if test="exerciseEvaluation != null">exercise_evaluation = #{exerciseEvaluation},</if>
+            <if test="weaknesses != null">weaknesses = #{weaknesses},</if>
+            <if test="suggestions != null">suggestions = #{suggestions},</if>
+            <if test="coachReview != null">coach_review = #{coachReview},</if>
+            <if test="reviewStatus != null and reviewStatus != ''">review_status = #{reviewStatus},</if>
+            <if test="reviewBy != null and reviewBy != ''">review_by = #{reviewBy},</if>
+            <if test="reviewTime != null">review_time = #{reviewTime},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where id = #{id}
+    </update>
+
+    <!-- 删除AI分析报告（逻辑删除） -->
+    <update id="deleteAiReportById" parameterType="Long">
+        update ai_report set del_flag = '2' where id = #{id}
+    </update>
+
+</mapper>

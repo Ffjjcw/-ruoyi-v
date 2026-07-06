@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.AiRecommendationMapper">
+
+    <resultMap type="AiRecommendation" id="AiRecommendationResult">
+        <id     property="id"           column="id"            />
+        <result property="userId"       column="user_id"       />
+        <result property="reportId"     column="report_id"     />
+        <result property="exercisePlan" column="exercise_plan" />
+        <result property="dietPlan"     column="diet_plan"     />
+        <result property="coachReview"  column="coach_review"  />
+        <result property="reviewStatus" column="review_status" />
+        <result property="reviewBy"     column="review_by"     />
+        <result property="reviewTime"   column="review_time"   />
+        <result property="createBy"     column="create_by"     />
+        <result property="createTime"   column="create_time"   />
+        <result property="updateBy"     column="update_by"     />
+        <result property="updateTime"   column="update_time"   />
+        <result property="delFlag"      column="del_flag"      />
+    </resultMap>
+
+    <sql id="selectAiRecommendationVo">
+        select id, user_id, report_id, exercise_plan, diet_plan, coach_review,
+               review_status, review_by, review_time,
+               create_by, create_time, update_by, update_time, del_flag
+        from ai_recommendation
+    </sql>
+
+    <!-- 查询AI推荐方案列表 -->
+    <select id="selectAiRecommendationList" parameterType="AiRecommendation" resultMap="AiRecommendationResult">
+        <include refid="selectAiRecommendationVo"/>
+        <where>
+            del_flag = '0'
+            <if test="userId != null">
+                AND user_id = #{userId}
+            </if>
+            <if test="reportId != null">
+                AND report_id = #{reportId}
+            </if>
+            <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+                and date_format(create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+            </if>
+            <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+                and date_format(create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+            </if>
+        </where>
+    </select>
+
+    <!-- 根据ID查询AI推荐方案 -->
+    <select id="selectAiRecommendationById" parameterType="Long" resultMap="AiRecommendationResult">
+        <include refid="selectAiRecommendationVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <!-- 新增AI推荐方案 -->
+    <insert id="insertAiRecommendation" parameterType="AiRecommendation" useGeneratedKeys="true" keyProperty="id">
+        insert into ai_recommendation (
+            user_id,
+            <if test="reportId != null">report_id,</if>
+            <if test="exercisePlan != null and exercisePlan != ''">exercise_plan,</if>
+            <if test="dietPlan != null and dietPlan != ''">diet_plan,</if>
+            <if test="coachReview != null and coachReview != ''">coach_review,</if>
+            <if test="reviewStatus != null and reviewStatus != ''">review_status,</if>
+            <if test="reviewBy != null and reviewBy != ''">review_by,</if>
+            <if test="reviewTime != null">review_time,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        )values(
+            #{userId},
+            <if test="reportId != null">#{reportId},</if>
+            <if test="exercisePlan != null and exercisePlan != ''">#{exercisePlan},</if>
+            <if test="dietPlan != null and dietPlan != ''">#{dietPlan},</if>
+            <if test="coachReview != null and coachReview != ''">#{coachReview},</if>
+            <if test="reviewStatus != null and reviewStatus != ''">#{reviewStatus},</if>
+            <if test="reviewBy != null and reviewBy != ''">#{reviewBy},</if>
+            <if test="reviewTime != null">#{reviewTime},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        )
+    </insert>
+
+    <!-- 修改AI推荐方案 -->
+    <update id="updateAiRecommendation" parameterType="AiRecommendation">
+        update ai_recommendation
+        <set>
+            <if test="exercisePlan != null">exercise_plan = #{exercisePlan},</if>
+            <if test="dietPlan != null">diet_plan = #{dietPlan},</if>
+            <if test="coachReview != null">coach_review = #{coachReview},</if>
+            <if test="reviewStatus != null and reviewStatus != ''">review_status = #{reviewStatus},</if>
+            <if test="reviewBy != null and reviewBy != ''">review_by = #{reviewBy},</if>
+            <if test="reviewTime != null">review_time = #{reviewTime},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where id = #{id}
+    </update>
+
+    <!-- 删除AI推荐方案（逻辑删除） -->
+    <update id="deleteAiRecommendationById" parameterType="Long">
+        update ai_recommendation set del_flag = '2' where id = #{id}
+    </update>
+
+</mapper>
